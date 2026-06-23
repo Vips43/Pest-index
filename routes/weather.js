@@ -3,7 +3,7 @@ import { getCity } from "../controller/datacontroller.js";
 
 const router = express.Router();
 
-router.get("/weather/:city", getCity);
+router.get("/weather", getCity);
 
 
 export default router;

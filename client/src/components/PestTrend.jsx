@@ -19,7 +19,6 @@ function PestTrend({ children }) {
   }, []);
 
   const selectedCity = jsonData?.find((city) => city.city === value);
-
   return (
     <>
       {children}

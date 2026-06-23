@@ -22,7 +22,7 @@ function Navbar() {
         {/* Logo */}
         <div className="text-2xl md:text-3xl font-bold tracking-wide flex items-center mr-auto">
           <FaMosquito className="text-green-400" />
-          <span className="text-green-400 ml-2">Pest</span>-India
+          <span className="text-green-400 ml-2">Pest</span>-Index
         </div>
 
         {/* Navigation */}
@@ -39,23 +39,24 @@ function Navbar() {
             Contact
           </li>
         </ul>
-
-        <motion.button
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className="min-w-35 px-4 py-2 ml-auto rounded-lg font-semibold bg-linear-to-r from-green-500 to-emerald-400 text-slate-900 shadow-md"
-        >
-          <motion.span
-            key={isHovered ? "phone" : "book"}
-            initial={{ opacity: 0, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2 }}
+        <div className="relative">
+          <motion.button
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="min-w-35 px-4 py-2 ml-auto rounded-lg font-semibold bg-linear-to-r from-green-500 to-emerald-400 text-slate-900 shadow-md"
           >
-            {isHovered ? "📞 9999999999" : "Book Now"}
-          </motion.span>
-        </motion.button>
+            <motion.span
+              key={isHovered ? "phone" : "book"}
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2 }}
+            >
+              {isHovered ? "📞 9999999999" : "Book Now"}
+            </motion.span>
+          </motion.button>
+        </div>
 
       </div>
     </nav>

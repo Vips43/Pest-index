@@ -1,30 +1,45 @@
 import { create } from "zustand";
-import { calculatePestIndex } from "../javas";
 import axios from "axios";
-
-const url =
-  window.location.hostname === "localhost"
-    ? "http://localhost:3000"
-    : import.meta.env.VITE_BACKEND_URL;
+import { calculatePestIndex } from "../../../utils/dataCalculator";
 
 export const useMyStore = create((set, get) => ({
   weather: {},
   mosqIndex: [],
   pestIndices: {},
+  pestData: {},
 
+  loading: false,
   err: null,
 
-  getCurrWeather: async (city) => {
-    if (!city) return;
-    try {
-      const res = await axios.get(`${url}/v1/weather/${city}`);
-      const data = await res.data;
+  getCurrWeather: async (city, coords) => {
+    let url = "v1/weather?";
 
-      get().setWeather(data);
-      set({ weather: data, err: null });
+    try {
+      set({ loading: true, err: null });
+      if (city) {
+        url += `city=${city}`;
+      } else if (coords?.lat && coords?.lon) {
+        url += `lat=${coords.lat}&lon=${coords.lon}`;
+      }
+      const res = await axios.get(url);
+      const data = res.data;
+
+      const weatherData = {
+        temp: data?.main?.temp,
+        humidity: data?.main?.humidity,
+        wind: Number((data?.wind?.speed * 3.6).toFixed(2)),
+        rain: data?.rain?.["1h"] || 0,
+        condition: data?.weather?.[0].main,
+        cloud: data?.clouds?.all,
+        country: data?.sys?.country,
+        name: data?.name,
+      };
+      set({ loading: false, err: null });
+      get().setWeather(weatherData);
     } catch (error) {
-      console.log(error);
-      set({ err: error });
+      const errorMessage =
+        error.response?.data?.msg || error.message || "Something went wrong";
+      set({ err: errorMessage, loading: false });
     }
   },
   setWeather: (data) => {
@@ -34,45 +49,13 @@ export const useMyStore = create((set, get) => ({
       rain: data.rain || 0,
       rain7d: data.rain7d || 0,
       wind: data.wind || 0,
+      clouds: data.cloud,
+      areaType: 'mixed'
     });
-    console.log(pestData);
 
     set({
-      weather: data,
-      pestData,
+      weather: { ...pestData, data },
     });
-  },
-
-  getWeather: async (city) => {
-    const localStore = JSON.parse(localStorage.getItem("weather")) || {};
-    const cityData = localStore[city];
-    if (cityData) {
-      console.log("served fom cache", city);
-      const { main } = cityData;
-      const tempC = Number((main.temp - 273.15).toFixed(2));
-
-      const pestIndices = get().calculatePestIndex(tempC, main.humidity);
-
-      set({ weather: cityData, pestIndices: pestIndices, err: null });
-      return;
-    }
-    try {
-      console.log("served from api");
-      const res = await axios.get(`${url}/v1/weather/${city}`);
-      const data = res.data;
-
-      const updatedStore = { ...localStore, [city]: data };
-      localStorage.setItem("weather", JSON.stringify(updatedStore));
-
-      const { main } = data;
-      const tempC = Number((main.temp - 273.15).toFixed(2));
-      const pestIndices = get().calculatePestIndex(tempC, main.humidity);
-
-      set({ weather: data, pestIndices: pestIndices, err: null });
-    } catch (error) {
-      console.error("Fetch failed:----", error.response.data.msg);
-      set({ err: error.response.data.msg });
-    }
   },
 
   jsonData: [],
@@ -86,7 +69,9 @@ export const useMyStore = create((set, get) => ({
     let timer;
     return (...args) => {
       clearTimeout(timer);
-      timer = setTimeout(() => fn(...args), delay);
+      timer = setTimeout(() => {
+        fn(...args);
+      }, delay);
     };
   },
 }));
