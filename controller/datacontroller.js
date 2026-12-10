@@ -1,13 +1,13 @@
 import express from "express";
 import axios from "axios";
 import "dotenv/config";
+import { calculatePestData } from "../utils/dataCalculator.js";
 
 const apiKey = process.env.OPENWEATHER_API_KEY;
 const BASE_URL = `https://api.openweathermap.org/data/2.5`;
 
 export const getCity = async (req, res) => {
   const { city, lat, lon, pincode } = req.query;
-  console.log("city: " + city, "lat: " + lat, "lon: " + lon);
 
   try {
     let response;
@@ -50,5 +50,21 @@ export const getCity = async (req, res) => {
       err: error,
       msg: "Internal server error while fetching weather.",
     });
+  }
+};
+
+export const getData = async (req, res) => {
+  try {
+    const response = await axios.get(
+      `${BASE_URL}/weather?appid=${apiKey}&q=dahisar&units=metric`,
+    );
+    const { humidity, temp } = response.data.main;
+    const pestData = calculatePestData(humidity, temp);
+
+    console.log("pestData: ",pestData)
+    res.status(200).json({ data: response.data, pestData });
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({ msg: "error" });
   }
 };

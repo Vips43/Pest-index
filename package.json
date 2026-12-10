@@ -4,20 +4,20 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js",
-    "setup-production": "npm run install-client && npm run build-client && npm install",
-    "install-client": "cd client && npm install",
-    "build-client": "cd client && npm run build"
+    "server": "npx nodemon server.js",
+    "client": "npm run dev --prefix client",
+    "dev": "concurrently -n \"SERVER,CLIENT\" -c \"cyan,green\" \"npm run server\" \"npm run client\""
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@google/genai": "^3.9.0",
     "axios": "^1.13.6",
+    "concurrently": "^10.1.0",
     "cors": "^2.8.6",
-    "dotenv": "^17.3.1",
+    "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "mongoose": "^9.6.1",
     "morgan": "^1.10.1"

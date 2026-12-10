@@ -37,7 +37,7 @@ function Livedata() {
     }, 500),
     [getCurrWeather]
   );
-  console.log(weather)
+  
 
   const handleChange = (e) => {
     const nextValue = e.target.value;
