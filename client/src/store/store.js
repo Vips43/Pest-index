@@ -17,11 +17,15 @@ export const useMyStore = create((set, get) => ({
   generatePromp: async (prompt) => {
     try {
       set({ prompting: true, prompt: {}, promptErr: null });
-      const res = await fetch(`http://localhost:3000/api/generate`, {
+      const res = await fetch(`/api/generate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(prompt),
+        body: JSON.stringify(typeof prompt === "string" ? { prompt } : prompt),
       });
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(errData.error || "Failed to generate response");
+      }
       const data = await res.json();
       set({ prompting: false, prompt: data.reply, promptErr: null });
     } catch (error) {
@@ -29,7 +33,7 @@ export const useMyStore = create((set, get) => ({
     }
   },
   getCurrWeather: async (city, coords) => {
-    let url = "v1/weather?";
+    let url = "/v1/weather?";
 
     try {
       set({ loading: true, err: null });
